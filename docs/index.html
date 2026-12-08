@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7fbf6" />
+    <title>StillBell Meditation Timer</title>
+    <meta name="description" content="A shareable meditation timer with custom interval bells." />
+    <meta property="og:title" content="StillBell Meditation Timer" />
+    <meta property="og:description" content="Set custom meditation intervals and share the bell schedule." />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="StillBell Meditation Timer" />
+    <meta name="twitter:description" content="Set custom meditation intervals and share the bell schedule." />
+    <meta name="twitter:image" content="og.png" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="site.webmanifest" />
+    <style>
+      :root {
+        color-scheme: light;
+        --background: #f6fbf5;
+        --foreground: #17322f;
+        --card: #fffdfa;
+        --primary: #25786d;
+        --primary-foreground: #fbfff9;
+        --secondary: #dbeede;
+        --muted: #eaf2e9;
+        --muted-foreground: #63746f;
+        --accent: #d39a34;
+        --border: #cddbd2;
+        --danger: #a23b28;
+        --danger-bg: #f8e7e0;
+        --shadow: 0 20px 70px rgb(24 48 40 / 10%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button,
+      a.button {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 0 14px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 650;
+        text-decoration: none;
+        transition:
+          transform 140ms ease,
+          background 140ms ease,
+          opacity 140ms ease;
+      }
+
+      button:active,
+      a.button:active {
+        transform: translateY(1px);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
+      .button-secondary {
+        background: var(--secondary);
+        color: var(--foreground);
+      }
+
+      .button-outline {
+        border-color: var(--border);
+        background: transparent;
+        color: var(--foreground);
+      }
+
+      .button-icon {
+        width: 44px;
+        padding: 0;
+      }
+
+      .app {
+        width: min(100%, 1120px);
+        min-height: 100svh;
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: #73551c;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(28px, 9vw, 40px);
+        line-height: 1;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      h3 {
+        font-size: 16px;
+      }
+
+      .layout {
+        display: grid;
+        gap: 20px;
+      }
+
+      .panel,
+      .interval {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--card);
+      }
+
+      .panel {
+        padding: 16px;
+        box-shadow: var(--shadow);
+      }
+
+      .topline,
+      .section-head,
+      .interval-head,
+      .session-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .muted {
+        color: var(--muted-foreground);
+      }
+
+      .small {
+        font-size: 14px;
+      }
+
+      .bell-icon {
+        display: inline-grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--secondary);
+        color: var(--primary);
+      }
+
+      .session-controls {
+        display: grid;
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted-foreground);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      input {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--foreground);
+        padding: 8px 10px;
+        font-size: 16px;
+      }
+
+      input:focus {
+        border-color: var(--primary);
+        outline: 3px solid rgb(37 120 109 / 16%);
+      }
+
+      .timer-ring {
+        display: grid;
+        width: min(72vw, 280px);
+        aspect-ratio: 1;
+        place-items: center;
+        margin: 24px auto;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: conic-gradient(var(--primary) var(--progress, 0deg), var(--muted) 0deg);
+      }
+
+      .timer-core {
+        display: grid;
+        width: calc(100% - 22px);
+        height: calc(100% - 22px);
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--card);
+        text-align: center;
+      }
+
+      .clock {
+        margin-top: 4px;
+        font-family: "SFMono-Regular", "SF Mono", Consolas, "Liberation Mono", monospace;
+        font-size: clamp(48px, 18vw, 90px);
+        font-weight: 750;
+        line-height: 1;
+      }
+
+      .mono {
+        font-family: "SFMono-Regular", "SF Mono", Consolas, "Liberation Mono", monospace;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+
+      .progress-bar {
+        width: var(--progress-percent, 0%);
+        height: 100%;
+        border-radius: inherit;
+        background: var(--primary);
+        transition: width 240ms linear;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .utility-actions,
+      .share-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .share-actions {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .status-message {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 8px;
+        min-height: 22px;
+        color: var(--muted-foreground);
+        text-align: center;
+        font-size: 12px;
+        line-height: 20px;
+      }
+
+      .status-message svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        margin-top: 3px;
+      }
+
+      .schedule {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .warning {
+        border: 1px solid rgb(162 59 40 / 30%);
+        border-radius: 8px;
+        background: var(--danger-bg);
+        color: var(--danger);
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+
+      .interval-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .interval {
+        padding: 12px;
+      }
+
+      .interval.next {
+        border-color: rgb(37 120 109 / 64%);
+      }
+
+      .interval.complete {
+        background: rgb(219 238 222 / 70%);
+      }
+
+      .done {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      @media (min-width: 860px) {
+        .app {
+          padding: 32px 24px;
+        }
+
+        .layout {
+          grid-template-columns: minmax(340px, 0.9fr) minmax(420px, 1.1fr);
+          align-items: start;
+          gap: 32px;
+        }
+
+        header {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div>
+          <p class="eyebrow">StillBell</p>
+          <h1>Meditation timer</h1>
+        </div>
+        <button id="top-share" class="button-icon button-outline" type="button" aria-label="Share timer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <path d="M8.6 13.5 15.4 17.5"></path>
+            <path d="M15.4 6.5 8.6 10.5"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="layout">
+        <section class="panel" aria-label="Timer">
+          <div class="topline">
+            <div>
+              <p id="timer-state" class="small muted">Next: bell 1</p>
+              <p id="timer-detail" class="small muted">1 chime at 5m</p>
+            </div>
+            <span class="bell-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
+              </svg>
+            </span>
+          </div>
+
+          <div class="session-controls">
+            <p class="status-message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+              <span id="share-message" aria-live="polite">Keep your phone unlocked and this page open so the bells can sound.</span>
+            </p>
+            <div class="session-label">
+              <p class="small"><strong>Session length</strong></p>
+              <p id="duration-preview" class="small muted mono">15:00</p>
+            </div>
+            <div class="field-grid">
+              <label for="duration-minutes">
+                Min
+                <input id="duration-minutes" min="0" inputmode="numeric" pattern="[0-9]*" type="number" />
+              </label>
+              <label for="duration-seconds">
+                Sec
+                <input id="duration-seconds" max="59" min="0" inputmode="numeric" pattern="[0-9]*" type="number" />
+              </label>
+            </div>
+          </div>
+
+          <div id="timer-ring" class="timer-ring" aria-label="0 percent complete">
+            <div class="timer-core">
+              <div aria-live="polite" aria-atomic="true">
+                <p id="clock-label" class="small muted">Time</p>
+                <p id="clock" class="clock">15:00</p>
+                <p id="next-countdown" class="small muted">5:00 to bell 1</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-label="Timer progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+
+          <div class="actions">
+            <button id="start-pause" type="button">
+              <span id="start-pause-label">Start</span>
+            </button>
+            <button id="reset" class="button-icon button-outline" type="button" aria-label="Reset timer" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="utility-actions">
+            <button id="test-bell" class="button-secondary" type="button">Test</button>
+            <button id="copy-link" class="button-outline" type="button">Copy</button>
+          </div>
+
+        </section>
+
+        <section class="schedule" aria-label="Bell schedule">
+          <div class="section-head">
+            <div>
+              <p class="small muted">Bell schedule</p>
+              <h2>Intervals</h2>
+            </div>
+            <button id="add-bell" class="button-icon button-secondary" type="button" aria-label="Add interval">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="M12 5v14"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div id="warning" class="warning" hidden></div>
+          <div id="interval-list" class="interval-list"></div>
+
+          <div class="share-actions">
+            <a id="email-link" class="button button-outline" href="#">Email</a>
+            <a id="sms-link" class="button button-outline" href="#">Text</a>
+            <button id="share-link" class="button-outline" type="button">Share</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <audio id="bell-audio" preload="auto" src="./bell.mp3">
+      <track kind="captions" label="Bell chime" src="./bell.vtt" srclang="en" />
+    </audio>
+
+    <script>
+      const maxIntervals = 9;
+      const maxMinutes = 24 * 60;
+      const defaultDuration = 15 * 60;
+      const defaultIntervals = [5 * 60, 10 * 60, 15 * 60];
+
+      const state = {
+        duration: defaultDuration,
+        durationInput: createTimeInput(defaultDuration),
+        intervals: defaultIntervals.map(createInterval),
+        status: "idle",
+        elapsed: 0,
+        completed: new Set(),
+        timerId: null,
+        startedAt: 0,
+        startBellPlayed: false,
+        bellTimeouts: [],
+        validationAttempted: false,
+        wakeLock: null,
+      };
+
+      const els = {
+        addBell: document.getElementById("add-bell"),
+        bellAudio: document.getElementById("bell-audio"),
+        clock: document.getElementById("clock"),
+        clockLabel: document.getElementById("clock-label"),
+        copyLink: document.getElementById("copy-link"),
+        durationMinutes: document.getElementById("duration-minutes"),
+        durationPreview: document.getElementById("duration-preview"),
+        durationSeconds: document.getElementById("duration-seconds"),
+        emailLink: document.getElementById("email-link"),
+        intervalList: document.getElementById("interval-list"),
+        nextCountdown: document.getElementById("next-countdown"),
+        progressBar: document.getElementById("progress-bar"),
+        progressTrack: document.querySelector(".progress-track"),
+        reset: document.getElementById("reset"),
+        shareLink: document.getElementById("share-link"),
+        shareMessage: document.getElementById("share-message"),
+        smsLink: document.getElementById("sms-link"),
+        startPause: document.getElementById("start-pause"),
+        startPauseLabel: document.getElementById("start-pause-label"),
+        testBell: document.getElementById("test-bell"),
+        timerDetail: document.getElementById("timer-detail"),
+        timerRing: document.getElementById("timer-ring"),
+        timerState: document.getElementById("timer-state"),
+        topShare: document.getElementById("top-share"),
+        warning: document.getElementById("warning"),
+      };
+
+      loadSettings();
+      bindEvents();
+      renderAll();
+
+      function createInterval(totalSeconds) {
+        const safeSeconds = Math.max(1, Math.min(Number(totalSeconds) || 1, maxMinutes * 60));
+        return {
+          id: crypto && crypto.randomUUID ? crypto.randomUUID() : `bell-${Date.now()}-${Math.random()}`,
+          totalSeconds: safeSeconds,
+          input: createTimeInput(safeSeconds),
+        };
+      }
+
+      function createTimeInput(totalSeconds) {
+        return {
+          minutes: String(Math.floor(totalSeconds / 60)),
+          seconds: String(totalSeconds % 60),
+        };
+      }
+
+      function normalizeTimeInput(rawValue, maximum) {
+        if (rawValue === "") {
+          return "";
+        }
+
+        const parsed = Number.parseInt(rawValue, 10);
+        return Number.isFinite(parsed) ? String(Math.min(maximum, Math.max(0, parsed))) : "";
+      }
+
+      function timeInputValue(value) {
+        return value === "" ? 0 : Number.parseInt(value, 10) || 0;
+      }
+
+      function capDuration(totalSeconds) {
+        return Math.max(0, Math.min(Number(totalSeconds) || 0, maxMinutes * 60));
+      }
+
+      function parsePositiveSeconds(value) {
+        const parsed = Number.parseInt(value, 10);
+        return Number.isFinite(parsed) && parsed > 0 ? capDuration(parsed) : null;
+      }
+
+      function loadSettings() {
+        const params = new URLSearchParams(window.location.search);
+        const sharedDuration = parsePositiveSeconds(params.get("length") || params.get("duration"));
+        const sharedBells = (params.get("bells") || "")
+          .split(",")
+          .map((value) => Number.parseInt(value, 10))
+          .filter((value) => Number.isFinite(value) && value > 0)
+          .slice(0, maxIntervals);
+
+        if (sharedDuration || sharedBells.length) {
+          state.duration = sharedDuration || sharedBells.at(-1) || defaultDuration;
+          state.durationInput = createTimeInput(state.duration);
+          state.intervals = (sharedBells.length ? sharedBells : defaultIntervals).map(createInterval);
+          return;
+        }
+
+        try {
+          const saved = JSON.parse(localStorage.getItem("stillbell-settings") || "null");
+          if (saved) {
+            state.duration = capDuration(saved.durationSeconds || defaultDuration) || defaultDuration;
+            state.durationInput = createTimeInput(state.duration);
+            state.intervals = Array.isArray(saved.intervals) && saved.intervals.length
+              ? saved.intervals.slice(0, maxIntervals).map(createInterval)
+              : defaultIntervals.map(createInterval);
+          }
+        } catch {
+          state.duration = defaultDuration;
+          state.durationInput = createTimeInput(defaultDuration);
+          state.intervals = defaultIntervals.map(createInterval);
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(
+            "stillbell-settings",
+            JSON.stringify({
+              durationSeconds: state.duration,
+              intervals: state.intervals.map((interval) => interval.totalSeconds),
+            }),
+          );
+        } catch {
+          // Saving settings is optional.
+        }
+      }
+
+      function bindEvents() {
+        els.durationMinutes.addEventListener("input", () => updateDuration("minutes", els.durationMinutes.value));
+        els.durationSeconds.addEventListener("input", () => updateDuration("seconds", els.durationSeconds.value));
+        els.addBell.addEventListener("click", addInterval);
+        els.startPause.addEventListener("click", toggleTimer);
+        els.reset.addEventListener("click", () => resetTimer("idle"));
+        els.testBell.addEventListener("click", () => ringBell(1, true));
+        els.copyLink.addEventListener("click", copyShareLink);
+        els.shareLink.addEventListener("click", shareTimer);
+        els.topShare.addEventListener("click", shareTimer);
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && state.status === "running") {
+            requestWakeLock();
+          }
+        });
+      }
+
+      function updateDuration(part, rawValue) {
+        if (state.status === "running") {
+          return;
+        }
+
+        state.durationInput[part] = normalizeTimeInput(rawValue, part === "minutes" ? maxMinutes : 59);
+        const nextMinutes = timeInputValue(state.durationInput.minutes);
+        const nextSeconds = timeInputValue(state.durationInput.seconds);
+        state.duration = capDuration(nextMinutes * 60 + nextSeconds);
+        resetTimer("idle");
+        saveSettings();
+        renderAll();
+      }
+
+      function updateInterval(id, part, rawValue) {
+        if (state.status === "running") {
+          return;
+        }
+
+        const interval = state.intervals.find((item) => item.id === id);
+        if (!interval) {
+          return;
+        }
+
+        interval.input[part] = normalizeTimeInput(rawValue, part === "minutes" ? maxMinutes : 59);
+        const nextMinutes = timeInputValue(interval.input.minutes);
+        const nextSeconds = timeInputValue(interval.input.seconds);
+        interval.totalSeconds = capDuration(nextMinutes * 60 + nextSeconds);
+        state.duration = Math.max(state.duration, interval.totalSeconds);
+        resetTimer("idle");
+        saveSettings();
+        renderAll();
+      }
+
+      function addInterval() {
+        if (state.status === "running" || state.intervals.length >= maxIntervals) {
+          return;
+        }
+
+        const nextSeconds = (state.intervals.at(-1)?.totalSeconds || 0) + 5 * 60;
+        state.intervals.push(createInterval(nextSeconds));
+        state.duration = Math.max(state.duration, nextSeconds);
+        resetTimer("idle");
+        saveSettings();
+        renderAll();
+      }
+
+      function removeInterval(id) {
+        if (state.status === "running" || state.intervals.length <= 1) {
+          return;
+        }
+
+        state.intervals = state.intervals.filter((interval) => interval.id !== id);
+        resetTimer("idle");
+        saveSettings();
+        renderAll();
+      }
+
+      async function toggleTimer() {
+        if (state.status === "running") {
+          pauseTimer();
+          return;
+        }
+
+        if (!canStart()) {
+          state.validationAttempted = true;
+          renderAll();
+          return;
+        }
+
+        state.validationAttempted = false;
+        if (state.elapsed === 0 && !state.startBellPlayed) {
+          ringBell(1);
+          state.startBellPlayed = true;
+        }
+        await requestWakeLock();
+        state.startedAt = Date.now() - state.elapsed * 1000;
+        state.status = "running";
+        state.timerId = window.setInterval(tick, 250);
+        tick();
+        renderAll();
+      }
+
+      function pauseTimer() {
+        state.status = "paused";
+        clearTimer();
+        releaseWakeLock();
+        renderAll();
+      }
+
+      function resetTimer(nextStatus) {
+        clearTimer();
+        state.status = nextStatus;
+        state.elapsed = 0;
+        state.completed = new Set();
+        state.startBellPlayed = false;
+        state.validationAttempted = false;
+        releaseWakeLock();
+      }
+
+      function clearTimer() {
+        if (state.timerId) {
+          window.clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function tick() {
+        state.elapsed = Math.min(state.duration, Math.floor((Date.now() - state.startedAt) / 1000));
+
+        state.intervals.forEach((interval, index) => {
+          if (interval.totalSeconds <= state.duration && state.elapsed >= interval.totalSeconds && !state.completed.has(index)) {
+            state.completed.add(index);
+            ringBell(index + 1);
+          }
+        });
+
+        if (state.elapsed >= state.duration) {
+          resetTimer("idle");
+        }
+
+        renderAll();
+      }
+
+      function playOneBell(reportSuccess = false) {
+        try {
+          els.bellAudio.pause();
+          els.bellAudio.currentTime = 0;
+          const playback = els.bellAudio.play();
+          if (playback) {
+            playback.then(() => {
+              if (reportSuccess) {
+                els.shareMessage.textContent = "Bell sounded";
+              }
+            }).catch(() => {
+              els.shareMessage.textContent = "Sound is blocked. Turn off Silent Mode, then tap Test again.";
+            });
+          }
+        } catch {
+          els.shareMessage.textContent = "Sound is blocked. Turn off Silent Mode, then tap Test again.";
+        }
+      }
+
+      function ringBell(count, reportSuccess = false) {
+        state.bellTimeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
+        state.bellTimeouts = [];
+        playOneBell(reportSuccess);
+
+        for (let index = 1; index < count; index += 1) {
+          // Space strikes two seconds apart, leaving time for the chime to finish.
+          state.bellTimeouts.push(window.setTimeout(() => playOneBell(), index * 2000));
+        }
+
+        if ("vibrate" in navigator) {
+          navigator.vibrate(Array.from({ length: count }, () => [35, 120]).flat());
+        }
+      }
+
+      async function requestWakeLock() {
+        if (!navigator.wakeLock || state.wakeLock) {
+          return;
+        }
+
+        try {
+          state.wakeLock = await navigator.wakeLock.request("screen");
+        } catch {
+          state.wakeLock = null;
+        }
+      }
+
+      async function releaseWakeLock() {
+        if (!state.wakeLock) {
+          return;
+        }
+
+        try {
+          await state.wakeLock.release();
+        } catch {
+          // Wake lock support varies.
+        } finally {
+          state.wakeLock = null;
+        }
+      }
+
+      function canStart() {
+        return validationMessage() === null;
+      }
+
+      function validationMessage() {
+        const allFieldsComplete =
+          state.durationInput.minutes !== "" &&
+          state.durationInput.seconds !== "" &&
+          state.intervals.every((interval) => interval.input.minutes !== "" && interval.input.seconds !== "");
+
+        if (!allFieldsComplete) {
+          return "Fill in every Min and Sec field before starting.";
+        }
+
+        if (state.duration <= 0) {
+          return "Set a session length above zero.";
+        }
+
+        for (let index = 0; index < state.intervals.length; index += 1) {
+          const interval = state.intervals[index];
+          const previous = state.intervals[index - 1];
+          if (interval.totalSeconds <= 0 || (previous && interval.totalSeconds <= previous.totalSeconds)) {
+            return "Each bell needs to be later than the one above.";
+          }
+          if (interval.totalSeconds > state.duration) {
+            return "Bells need to happen before the session ends.";
+          }
+        }
+
+        return null;
+      }
+
+      function nextBellInfo() {
+        const index = state.intervals.findIndex((interval) => interval.totalSeconds > state.elapsed && interval.totalSeconds <= state.duration);
+        return index >= 0 ? { index, interval: state.intervals[index] } : null;
+      }
+
+      function shareUrl() {
+        const url = new URL(window.location.href);
+        url.searchParams.set("length", String(state.duration));
+        url.searchParams.set("bells", state.intervals.map((interval) => interval.totalSeconds).join(","));
+        return url.toString();
+      }
+
+      function shareText() {
+        return `StillBell meditation timer: ${formatDuration(state.duration)} session; bells at ${state.intervals
+          .map((interval) => formatDuration(interval.totalSeconds))
+          .join(", ")}`;
+      }
+
+      async function copyShareLink() {
+        try {
+          await navigator.clipboard.writeText(shareUrl());
+          els.shareMessage.textContent = "Link copied";
+        } catch {
+          els.shareMessage.textContent = "Copy unavailable";
+        }
+      }
+
+      async function shareTimer() {
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: "StillBell meditation timer",
+              text: shareText(),
+              url: shareUrl(),
+            });
+            els.shareMessage.textContent = "Shared";
+            return;
+          }
+
+          await copyShareLink();
+        } catch {
+          els.shareMessage.textContent = "Share canceled";
+        }
+      }
+
+      function renderAll() {
+        const warning = validationMessage();
+        const nextBell = nextBellInfo();
+        const remainingTotal = Math.max(0, state.duration - state.elapsed);
+        const progress = state.duration > 0 ? Math.min(100, (state.elapsed / state.duration) * 100) : 0;
+
+        els.durationMinutes.value = state.durationInput.minutes;
+        els.durationSeconds.value = state.durationInput.seconds;
+        els.durationMinutes.setAttribute("aria-invalid", String(state.validationAttempted && state.durationInput.minutes === ""));
+        els.durationSeconds.setAttribute("aria-invalid", String(state.validationAttempted && state.durationInput.seconds === ""));
+        els.durationPreview.textContent = formatClock(state.duration);
+
+        els.timerState.textContent = state.status === "complete" ? "Session complete" : nextBell ? `Next: bell ${nextBell.index + 1}` : "Session set";
+        els.timerDetail.textContent = nextBell
+          ? `${nextBell.index + 1} chime${nextBell.index === 0 ? "" : "s"} at ${formatDuration(nextBell.interval.totalSeconds)}`
+          : `${formatDuration(state.duration)} total`;
+
+        els.clockLabel.textContent = state.status === "running" ? "Remaining" : state.status === "paused" ? "Paused" : "Time";
+        els.clock.textContent = formatClock(state.status === "idle" ? state.duration : remainingTotal);
+        els.nextCountdown.textContent = nextBell
+          ? `${formatClock(nextBell.interval.totalSeconds - state.elapsed)} to bell ${nextBell.index + 1}`
+          : "No more bells";
+
+        els.timerRing.style.setProperty("--progress", `${progress * 3.6}deg`);
+        els.timerRing.setAttribute("aria-label", `${Math.round(progress)} percent complete`);
+        els.progressBar.style.setProperty("--progress-percent", `${progress}%`);
+        els.progressTrack.setAttribute("aria-valuenow", String(Math.round(progress)));
+
+        els.startPause.disabled = false;
+        els.startPauseLabel.textContent = state.status === "running" ? "Pause" : state.status === "paused" ? "Resume" : "Start";
+        els.reset.disabled = state.status === "idle" && state.elapsed === 0;
+        els.addBell.disabled = state.status === "running" || state.intervals.length >= maxIntervals;
+        els.durationMinutes.disabled = state.status === "running";
+        els.durationSeconds.disabled = state.status === "running";
+
+        els.warning.hidden = !(state.validationAttempted && warning);
+        els.warning.textContent = warning || "";
+
+        renderIntervals(nextBell);
+        renderShareLinks();
+      }
+
+      function renderIntervals(nextBell) {
+        els.intervalList.innerHTML = "";
+
+        state.intervals.forEach((interval, index) => {
+          const article = document.createElement("article");
+          article.className = `interval${nextBell && nextBell.index === index && state.status !== "complete" ? " next" : ""}${state.completed.has(index) ? " complete" : ""}`;
+
+          const minuteId = `${interval.id}-minutes`;
+          const secondId = `${interval.id}-seconds`;
+
+          article.innerHTML = `
+            <div class="interval-head">
+              <span class="bell-icon ${state.completed.has(index) ? "done" : ""}" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
+                </svg>
+              </span>
+              <div>
+                <h3>Bell ${index + 1}</h3>
+                <p class="small muted">${index + 1} chime${index === 0 ? "" : "s"} at ${formatDuration(interval.totalSeconds)}</p>
+              </div>
+              <button class="button-icon button-outline" type="button" aria-label="Remove bell ${index + 1}" ${state.status === "running" || state.intervals.length === 1 ? "disabled" : ""}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                  <path d="M3 6h18"></path>
+                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="field-grid" style="margin-top: 12px;">
+              <label for="${minuteId}">
+                Min
+                <input id="${minuteId}" type="number" min="0" inputmode="numeric" pattern="[0-9]*" value="${interval.input.minutes}" aria-invalid="${state.validationAttempted && interval.input.minutes === ""}" ${state.status === "running" ? "disabled" : ""} />
+              </label>
+              <label for="${secondId}">
+                Sec
+                <input id="${secondId}" type="number" min="0" max="59" inputmode="numeric" pattern="[0-9]*" value="${interval.input.seconds}" aria-invalid="${state.validationAttempted && interval.input.seconds === ""}" ${state.status === "running" ? "disabled" : ""} />
+              </label>
+            </div>
+          `;
+
+          article.querySelector(`#${CSS.escape(minuteId)}`).addEventListener("input", (event) => {
+            updateInterval(interval.id, "minutes", event.target.value);
+          });
+          article.querySelector(`#${CSS.escape(secondId)}`).addEventListener("input", (event) => {
+            updateInterval(interval.id, "seconds", event.target.value);
+          });
+          article.querySelector("button").addEventListener("click", () => removeInterval(interval.id));
+
+          els.intervalList.append(article);
+        });
+      }
+
+      function renderShareLinks() {
+        const body = encodeURIComponent(`${shareText()}\n${shareUrl()}`);
+        const isIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) || (navigator.platform.toLowerCase() === "macintel" && navigator.maxTouchPoints > 1);
+
+        els.emailLink.href = `mailto:?subject=${encodeURIComponent("StillBell meditation timer")}&body=${body}`;
+        els.smsLink.href = isIos ? `sms:&body=${body}` : `sms:?body=${body}`;
+      }
+
+      function formatClock(totalSeconds) {
+        const rounded = Math.max(0, Math.ceil(totalSeconds));
+        const hours = Math.floor(rounded / 3600);
+        const minutes = Math.floor((rounded % 3600) / 60);
+        const seconds = rounded % 60;
+
+        if (hours > 0) {
+          return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        }
+
+        return `${minutes}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function formatDuration(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        if (minutes === 0) {
+          return `${seconds}s`;
+        }
+
+        if (seconds === 0) {
+          return `${minutes}m`;
+        }
+
+        return `${minutes}m ${seconds}s`;
+      }
+    </script>
+  </body>
+</html>

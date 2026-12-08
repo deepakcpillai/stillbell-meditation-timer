@@ -1,0 +1,17 @@
+{
+  "name": "StillBell Meditation Timer",
+  "short_name": "StillBell",
+  "description": "A shareable meditation timer with custom interval bells.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7fbf6",
+  "theme_color": "#f7fbf6",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
